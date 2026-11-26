@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle Financeiro</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f27;--mut:#6b7280;--bd:#e3e6ec;--ac:#0f766e;--ac2:#ccfbf1;--bad:#b91c1c;--ok:#15803d;--warn:#b45309;--warnbg:#fef3c7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101317;--card:#181c22;--tx:#eceef2;--mut:#9aa3b2;--bd:#2a303a;--ac:#2dd4bf;--ac2:#134e4a;--bad:#f87171;--ok:#4ade80;--warn:#fbbf24;--warnbg:#3b2f0f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101317;--card:#181c22;--tx:#eceef2;--mut:#9aa3b2;--bd:#2a303a;--ac:#2dd4bf;--ac2:#134e4a;--bad:#f87171;--ok:#4ade80;--warn:#fbbf24;--warnbg:#3b2f0f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--ac);color:#fff;font-weight:600}
+:root:not([data-theme="light"]) button.p{color:#062b27}
+button.g{background:transparent;color:var(--mut);padding:4px 8px;font-weight:400}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--bd);flex:1}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.day{font-size:13px;color:var(--mut);margin:14px 0 4px;display:flex;justify-content:space-between;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
+.it .d{flex:1;min-width:0}.it .d b{display:block;overflow:hidden;text-overflow:ellipsis}.it .d small{color:var(--mut)}
+.v{font-weight:600;white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kp div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.kp small{color:var(--mut);display:block;font-size:12px}.kp b{font-size:20px}
+.cb{margin:10px 0}.cb .t{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.cb .tr{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:4px}
+.cb .f{height:100%;background:var(--ac);border-radius:6px}
+.tag{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--ac2);color:var(--tx);margin-left:6px}
+.tag.fx{background:var(--warnbg);color:var(--warn)}
+.tip{background:var(--warnbg);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}
+.up{color:var(--bad)}.dn{color:var(--ok)}
+.empty{color:var(--mut);text-align:center;padding:20px 0}
+.st{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+@media print{.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>💰 Controle Financeiro</h1>
+  <p class="sub">Registre seus gastos do dia e gere o relatório do mês.</p>
+
+  <div class="tabs noprint">
+    <button id="tg" class="on">Gastos</button>
+    <button id="tr">Relatório do mês</button>
+  </div>
+
+  <div class="bar">
+    <div style="flex:1 1 180px"><label for="mes">Mês</label><input type="month" id="mes"></div>
+  </div>
+
+  <section id="vg">
+    <div class="card">
+      <h2>Novo gasto</h2>
+      <div class="row">
+        <div><label for="val">Valor (R$)</label><input id="val" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></div>
+        <div><label for="dat">Data</label><input id="dat" type="date"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:2 1 220px"><label for="des">Descrição</label><input id="des" maxlength="80" placeholder="Ex.: almoço, uber, mercado…"></div>
+        <div><label for="cat">Categoria</label><select id="cat"></select></div>
+      </div>
+      <div style="margin-top:12px"><button class="p" id="add">Adicionar gasto</button> <span id="msg" class="sub"></span></div>
+    </div>
+    <div class="card"><h2>Gastos do mês <span id="tot" style="float:right"></span></h2><div id="lista"></div></div>
+  </section>
+
+  <section id="vr" hidden></section>
+  <div class="st" id="st"></div>
+</div>
+
+<script>
+const CATS={
+ "Moradia":1,"Contas (luz, água, internet)":1,"Mercado":1,"Transporte":1,"Saúde":1,"Educação":1,
+ "Restaurantes e delivery":0,"Lazer":0,"Assinaturas":0,"Compras":0,"Outros":0
+};
+const $=id=>document.getElementById(id);
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtDia=s=>{const [y,m,d]=s.split("-");const dt=new Date(+y,+m-1,+d);return dt.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})};
+
+let items=[], col=null, mode="local";
+
+$("cat").innerHTML=Object.keys(CATS).map(c=>`<option>${esc(c)}</option>`).join("");
+$("dat").value=hoje(); $("mes").value=hoje().slice(0,7);
+
+/* ---------- armazenamento ---------- */
+function lsLoad(){try{return JSON.parse(localStorage.getItem("cf_items")||"[]")}catch(e){return []}}
+function lsSave(){try{localStorage.setItem("cf_items",JSON.stringify(items))}catch(e){}}
+function setStatus(){$("st").textContent=mode==="cloud"?"Seus gastos ficam salvos na sua conta, de forma privada.":"Seus gastos ficam salvos apenas neste navegador."}
+
+async function init(){
+  items=lsLoad(); render(); setStatus();
+  try{
+    if(!window.claude||!claude.use) return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user) return;
+    const id=await user.id();
+    col=db.collection("data/users/"+id);
+    mode="cloud"; setStatus();
+    const local=lsLoad();
+    col.onSnapshot(snap=>{
+      items=snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(local.length&&!items.length&&!init.migrated){init.migrated=1;local.forEach(x=>col.doc(x.id).set(strip(x)));}
+      render();
+    },()=>{mode="local";col=null;setStatus()});
+  }catch(e){}
+}
+const strip=({valor,desc,cat,data})=>({valor,desc,cat,data});
+
+async function salvar(x){
+  if(col&&mode==="cloud"){try{await col.doc(x.id).set(strip(x));return}catch(e){mode="local";setStatus()}}
+  items.push(x);lsSave();render();
+}
+async function remover(id){
+  if(col&&mode==="cloud"){try{await col.doc(id).delete();return}catch(e){}}
+  items=items.filter(i=>i.id!==id);lsSave();render();
+}
+
+/* ---------- ações ---------- */
+$("add").onclick=()=>{
+  const valor=parseFloat($("val").value), desc=$("des").value.trim(), data=$("dat").value;
+  if(!(valor>0)||!data){$("msg").textContent="Informe valor e data.";return}
+  salvar({id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),valor,desc:desc||"Sem descrição",cat:$("cat").value,data});
+  $("val").value="";$("des").value="";$("msg").textContent="Adicionado ✓";
+  $("mes").value=data.slice(0,7);setTimeout(()=>$("msg").textContent="",2000);$("val").focus();
+};
+$("des").addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click()});
+$("mes").onchange=render;
+$("tg").onclick=()=>aba("g");$("tr").onclick=()=>aba("r");
+function aba(a){$("vg").hidden=a!=="g";$("vr").hidden=a!=="r";$("tg").classList.toggle("on",a==="g");$("tr").classList.toggle("on",a==="r");render()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-del]");
+  if(b&&confirm("Apagar este gasto?"))remover(b.dataset.del);
+  if(e.target.id==="print")window.print();
+});
+
+/* ---------- renderização ---------- */
+const doMes=m=>items.filter(i=>i.data&&i.data.startsWith(m));
+const somaCat=l=>{const o={};l.forEach(i=>o[i.cat]=(o[i.cat]||0)+i.valor);return o};
+
+function render(){
+  const m=$("mes").value||hoje().slice(0,7), l=doMes(m);
+  const total=l.reduce((s,i)=>s+i.valor,0);
+  $("tot").textContent=brl(total);
+  if(!l.length){$("lista").innerHTML='<div class="empty">Nenhum gasto neste mês ainda.</div>'}
+  else{
+    const dias={};l.forEach(i=>(dias[i.data]=dias[i.data]||[]).push(i));
+    $("lista").innerHTML=Object.keys(dias).sort().reverse().map(d=>{
+      const arr=dias[d],t=arr.reduce((s,i)=>s+i.valor,0);
+      return `<div class="day"><span>${fmtDia(d)}</span><span>${brl(t)}</span></div>`+arr.map(i=>
+        `<div class="it"><div class="d"><b>${esc(i.desc)}</b><small>${esc(i.cat)}</small></div><span class="v">${brl(i.valor)}</span><button class="g noprint" data-del="${esc(i.id)}" aria-label="Apagar">✕</button></div>`).join("");
+    }).join("");
+  }
+  if(!$("vr").hidden)relatorio(m,l,total);
+}
+
+function mesAnterior(m){const [y,mm]=m.split("-").map(Number);const d=new Date(y,mm-2,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+
+function relatorio(m,l,total){
+  const nome=new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  if(!l.length){$("vr").innerHTML=`<div class="card empty">Sem gastos em ${nome} para gerar o relatório.</div>`;return}
+  const cats=somaCat(l), ant=somaCat(doMes(mesAnterior(m))), temAnt=Object.keys(ant).length>0;
+  const ord=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const porDia={};l.forEach(i=>porDia[i.data]=(porDia[i.data]||0)+i.valor);
+  const dias=Object.entries(porDia).sort((a,b)=>b[1]-a[1]);
+  const [y,mm]=m.split("-").map(Number), ndias=new Date(y,mm,0).getDate();
+  const flex=ord.filter(([c])=>!CATS[c]);
+  const flexTot=flex.reduce((s,[,v])=>s+v,0);
+  const maiores=l.filter(i=>!CATS[i.cat]).sort((a,b)=>b.valor-a.valor).slice(0,3);
+  const max=ord[0][1];
+
+  let h=`<div class="card"><div class="bar"><h2 style="margin:0;text-transform:capitalize">Relatório de ${nome}</h2><button class="p noprint" id="print">Imprimir / PDF</button></div>
+  <div class="kp">
+   <div><small>Total gasto</small><b>${brl(total)}</b></div>
+   <div><small>Média por dia</small><b>${brl(total/ndias)}</b></div>
+   <div><small>Nº de gastos</small><b>${l.length}</b></div>
+   <div><small>Dia mais caro</small><b>${brl(dias[0][1])}</b><small>${fmtDia(dias[0][0])}</small></div>
+  </div>
+  <h2>Onde você mais gastou</h2>`;
+  h+=ord.map(([c,v])=>{
+    let d="";
+    if(temAnt){const a=ant[c]||0;if(a>0){const p=(v-a)/a*100;d=` <span class="${p>0?"up":"dn"}">${p>0?"▲":"▼"} ${Math.abs(p).toFixed(0)}% vs mês anterior</span>`}else d=' <span class="up">novo</span>'}
+    return `<div class="cb"><div class="t"><span>${esc(c)}<span class="tag ${CATS[c]?"":"fx"}">${CATS[c]?"essencial":"flexível"}</span>${d}</span><b>${brl(v)} · ${(v/total*100).toFixed(0)}%</b></div><div class="tr"><div class="f" style="width:${v/max*100}%"></div></div></div>`}).join("");
+  h+=`</div><div class="card"><h2>💡 Onde dava pra economizar</h2>`;
+  if(!flex.length){h+=`<p class="sub">Todos os seus gastos do mês estão em categorias essenciais. Se quiser reduzir, vale comparar preços de mercado, transporte e contas.</p>`}
+  else{
+    h+=`<p class="sub">Categorias <b>flexíveis</b> somaram <b>${brl(flexTot)}</b> (${(flexTot/total*100).toFixed(0)}% do mês). Reduzindo 15% delas, você economizaria cerca de <b>${brl(flexTot*0.15)}</b> por mês, ou <b>${brl(flexTot*0.15*12)}</b> por ano.</p>`;
+    h+=flex.map(([c,v])=>`<div class="tip"><b>${esc(c)}</b>: ${brl(v)} → meta de ${brl(v*0.85)} (economia de ${brl(v*0.15)})</div>`).join("");
+    if(maiores.length)h+=`<h2 style="margin-top:14px">Maiores gastos flexíveis</h2>`+maiores.map(i=>`<div class="it"><div class="d"><b>${esc(i.desc)}</b><small>${esc(i.cat)} · ${fmtDia(i.data)}</small></div><span class="v">${brl(i.valor)}</span></div>`).join("");
+  }
+  h+=`<p class="sub" style="margin-top:12px">As metas de 15% são uma sugestão inicial. Gastos “essenciais” também podem ser renegociados ou comparados, mas costumam ter menos margem.</p></div>`;
+  $("vr").innerHTML=h;
+}
+
+init();
+</script>
+</body>
+</html>
